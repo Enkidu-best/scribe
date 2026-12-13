@@ -2,7 +2,7 @@
 """
 Scribe - локальная транскрипция аудио и видео в текст на MLX Whisper (Apple Silicon).
 
-Одно окно с боковым меню (оформление - как у Legal Knowledge Desk, см. theme.py):
+Одно окно с боковым меню (оформление «Студия», см. theme.py):
   • «Расшифровка» - файлы перетаскиванием или кнопкой (можно целую папку);
     язык: авто / русский / английский / несколько; формат: .txt / .docx / .srt;
     говорящие (pyannote), таймкоды, по желанию - краткое содержание отдельным
@@ -144,7 +144,7 @@ class FileRow(ctk.CTkFrame):
         icon_lbl = ctk.CTkLabel(self, text="", image=T.icon("file-text" if job.kind == "text" else "audio-lines",
                                                             T.MUTED, 18))
         icon_lbl.grid(row=0, column=0, rowspan=2, padx=(14, 10), pady=(12, 0), sticky="n")
-        name_lbl = T.label(self, _short(job.path.name, 64), 14, bold=True, anchor="w")
+        name_lbl = T.label(self, _short(job.path.name, 64), 13, bold=True, anchor="w")
         name_lbl.grid(row=0, column=1, sticky="ew", pady=(10, 0))
         self.meta = T.label(self, "", 12, color=T.MUTED, anchor="w")
         self.meta.grid(row=1, column=1, sticky="ew", pady=(0, 2))
@@ -245,13 +245,14 @@ class ModelsWindow(ctk.CTkToplevel):
         self.app, self.items = app, items
         self.title("Загрузка моделей")
         self.geometry("620x400")
+        self.minsize(620, 400)
         self.transient(master)
         wrap = ctk.CTkFrame(self, fg_color="transparent")
         wrap.pack(fill="both", expand=True, padx=22, pady=18)
         T.label(wrap, "Модели для распознавания", 18, bold=True, anchor="w").pack(fill="x")
         T.label(wrap, "Скачиваются один раз, дальше Scribe работает без интернета. Если интернета нет - "
                       "выберите папку офлайн-пакета моделей.", 13, color=T.MUTED, anchor="w", justify="left",
-                wraplength=570).pack(fill="x", pady=(4, 12))
+                wraplength=460).pack(fill="x", pady=(4, 12))
         self.rows = {}
         for it in items:
             r = ctk.CTkFrame(wrap, fg_color="transparent"); r.pack(fill="x", pady=2)
@@ -260,7 +261,7 @@ class ModelsWindow(ctk.CTkToplevel):
             self.rows[it["repo"]] = st
         self.bar = ctk.CTkProgressBar(wrap, height=6); self.bar.set(0)
         self.bar.pack(fill="x", pady=(14, 4))
-        self.note = T.label(wrap, "", 12, color=T.MUTED, anchor="w", justify="left", wraplength=570)
+        self.note = T.label(wrap, "", 12, color=T.MUTED, anchor="w", justify="left", wraplength=460)
         self.note.pack(fill="x")
         btns = ctk.CTkFrame(wrap, fg_color="transparent"); btns.pack(side="bottom", fill="x", pady=(10, 0))
         self.dl_btn = T.button(btns, "Скачать", "upload", kind="primary", width=160, command=self._download)
@@ -374,11 +375,10 @@ class App:
             ts=cfg.get("ts", False), summary=cfg.get("summary", False))
 
         root.title("Scribe")
-        # текст 17 px (T.TEXT_SCALE, Единый стандарт 1.5): окно растёт вместе с ним, но не больше экрана
-        k = T.TEXT_SCALE
+        # Геометрия окна ограничена экраном и не зависит от размеров текста.
         sw, sh = root.winfo_screenwidth() - 40, root.winfo_screenheight() - 90
-        root.geometry(f"{min(sw, int(1180 * k))}x{min(sh, int(760 * k))}")
-        root.minsize(min(sw, int(1000 * k)), min(sh, int(660 * k)))
+        root.geometry(f"{min(sw, 1432)}x{min(sh, 922)}")
+        root.minsize(min(sw, 1214), min(sh, 801))
         try:
             _icon = Path(__file__).with_name("scribe.png")
             if _icon.exists():
@@ -445,7 +445,7 @@ class App:
         b = ctk.CTkButton(parent, text=text, anchor="w", height=36, corner_radius=8, border_width=0,
                           border_color=T.SURFACE, fg_color="transparent", hover_color=T.SURFACE2,
                           text_color=T.TEXT, text_color_disabled=T.FAINT,
-                          font=T.font(14), image=T.icon(ic, T.MUTED, 18), compound="left",
+                          font=T.font(T.TYPE_SIZE["control"]), image=T.icon(ic, T.MUTED, 18), compound="left",
                           command=(lambda: self.show(key)) if key else None)
         b._ic = ic
         return b
@@ -459,7 +459,7 @@ class App:
             b.configure(fg_color=T.ACCENT_SOFT if on else "transparent",
                         hover_color=T.ACCENT_SOFT if on else T.SURFACE2,
                         border_color=T.ACCENT_SOFT if on else T.SURFACE,
-                        text_color=T.ACCENT if on else T.TEXT, font=T.font(14, bold=on),
+                        text_color=T.ACCENT if on else T.TEXT, font=T.font(T.TYPE_SIZE["control"], bold=on),
                         image=T.icon(b._ic, T.ACCENT if on else T.MUTED, 18))
         self.root.update_idletasks()
         if key == "dict":
@@ -584,28 +584,28 @@ class App:
         page.grid_rowconfigure(1, weight=1)
 
         head = ctk.CTkFrame(page, fg_color="transparent")
-        head.grid(row=0, column=0, columnspan=2, sticky="ew", padx=28, pady=(22, 14))
+        head.grid(row=0, column=0, columnspan=2, sticky="ew", padx=T.GAP24, pady=(T.GAP24, T.GAP16))
         top = ctk.CTkFrame(head, fg_color="transparent")
         top.pack(fill="x")
-        T.label(top, "Расшифровка", 22, bold=True, anchor="w").pack(side="left")
+        T.label(top, "Расшифровка", T.TYPE_SIZE["heading"], bold=True, anchor="w").pack(side="left")
         self.gpu_chip = T.chip(top)              # состояние модели и видеокарты (стандарт 2.1) - после проверки движка
         T.label(head, f"Аудио и видео → текст. Всё распознаётся {pu.HERE}; результат сохраняется "
                       "рядом с исходным файлом.", 13, color=T.MUTED, anchor="w").pack(fill="x", pady=(2, 0))
 
         # --- слева: файлы ---
         self.files_card = T.card(page)
-        self.files_card.grid(row=1, column=0, sticky="nsew", padx=(28, 8))
+        self.files_card.grid(row=1, column=0, sticky="nsew", padx=(T.GAP24, T.GAP8))
         self._build_empty(self.files_card)
         self._build_list(self.files_card)
 
         # --- справа: параметры ---
         opts = T.card(page)
-        opts.grid(row=1, column=1, sticky="nsew", padx=(8, 28))
+        opts.grid(row=1, column=1, sticky="nsew", padx=(T.GAP8, T.GAP24))
         self._build_options(opts)
 
         # --- низ: прогресс и запуск ---
         bar = ctk.CTkFrame(page, fg_color="transparent")
-        bar.grid(row=2, column=0, columnspan=2, sticky="ew", padx=28, pady=(14, 20))
+        bar.grid(row=2, column=0, columnspan=2, sticky="ew", padx=T.GAP24, pady=(T.GAP16, T.GAP24))
         left = ctk.CTkFrame(bar, fg_color="transparent")      # раскладка - после кнопок: им место первыми
         prow = ctk.CTkFrame(left, fg_color="transparent")
         prow.pack(fill="x")
@@ -618,13 +618,13 @@ class App:
         self.status.pack(fill="x", pady=(4, 0))
         # главная кнопка - выделенные файлы; рядом спокойная «Все файлы (N)» (во время работы - «Остановить»)
         self.run_btn = T.button(bar, "Выберите файл в списке", "play", kind="primary", width=300, height=42,
-                                size=15, command=self.start)
+                                command=self.start)
         self.run_btn.pack(side="right")
-        self.all_btn = T.button(bar, "Все файлы", "files", width=170, height=42, size=14,
+        self.all_btn = T.button(bar, "Все файлы", "files", width=170, height=42,
                                 command=self._all_or_stop)
-        self.all_btn.pack(side="right", padx=(0, 10))
+        self.all_btn.pack(side="right", padx=(0, T.GAP8))
         # строка состояния - в оставшееся место, длинная («Жду видеокарту: …») переносится, а не теснит кнопки
-        left.pack(side="left", fill="x", expand=True, padx=(0, 18))
+        left.pack(side="left", fill="x", expand=True, padx=(0, T.GAP16))
         left.bind("<Configure>", lambda e: self.status.configure(wraplength=max(200, e.width - 4)))
         self.status.configure(justify="left")
         self._refresh_files()
@@ -632,19 +632,20 @@ class App:
         return page
 
     def _build_empty(self, parent):
-        self.empty = ctk.CTkFrame(parent, fg_color=T.SURFACE, border_width=2, border_color=T.BORDER_STRONG,
+        self.empty = ctk.CTkFrame(parent, fg_color=T.SURFACE, border_width=1, border_color=T.BORDER,
                                   corner_radius=T.RADIUS)
         inner = ctk.CTkFrame(self.empty, fg_color="transparent")
         inner.place(relx=0.5, rely=0.5, anchor="center")
-        ic = ctk.CTkLabel(inner, text="", image=T.icon("upload", T.ACCENT, 36))
-        ic.pack(pady=(0, 10))
+        ic = ctk.CTkLabel(inner, text="", image=T.icon("upload", T.ACCENT, 28),
+                          width=52, height=52, fg_color=T.ACCENT_SOFT, corner_radius=T.RADIUS)
+        ic.pack(pady=(0, T.GAP12))
         title = T.label(inner, "Перетащите сюда аудио или видео" if HAS_DND else "Выберите аудио или видео",
-                        17, bold=True)
+                        T.TYPE_SIZE["section"], bold=True)
         title.pack()
         sub = T.label(inner, "Можно несколько файлов или целую папку.\n"
                              "MP3, M4A, WAV, MP4, MOV и всё, что открывает ffmpeg.",
                       13, color=T.MUTED, justify="center")
-        sub.pack(pady=(4, 14))
+        sub.pack(pady=(T.GAP4, T.GAP16))
         T.button(inner, "Выбрать файлы", "plus", kind="primary", width=170, command=self.add_files).pack()
         for w in (self.empty, inner, ic, title, sub):
             w.bind("<Button-1>", lambda e: self.add_files())
@@ -712,14 +713,14 @@ class App:
 
         self.diar_var = ctk.BooleanVar(value=d["diar"])
         self.diar_cb = ctk.CTkCheckBox(o, text="Определять говорящих", variable=self.diar_var,
-                                       font=T.font(14), command=lambda: (self._sync_opts(), self._opt_changed("diar")),
+                                       font=T.font(T.TYPE_SIZE["control"]), command=lambda: (self._sync_opts(), self._opt_changed("diar")),
                                        checkbox_width=20, checkbox_height=20)
         self.diar_cb.pack(anchor="w")
         self.nspk_row = ctk.CTkFrame(o, fg_color="transparent")
         T.label(self.nspk_row, "Сколько человек", 13, color=T.MUTED).pack(side="left")
         self.nspk_var = ctk.StringVar(value=d["nspk"])
         self.nspk_menu = ctk.CTkOptionMenu(self.nspk_row, variable=self.nspk_var, values=list(NSPK), width=90,
-                                           height=28, font=T.font(13), dropdown_font=T.font(13),
+                                           height=28, font=T.font(T.TYPE_SIZE["control"]), dropdown_font=T.font(T.TYPE_SIZE["control"]),
                                            command=lambda v: self._opt_changed("nspk"))
         self.nspk_menu.pack(side="left", padx=(10, 0))
         self.token_link = T.label(o, "Нужен токен Hugging Face или офлайн-пакет моделей - Настройки", 12,
@@ -730,12 +731,12 @@ class App:
                                  justify="left", wraplength=250)
 
         self.ts_var = ctk.BooleanVar(value=d["ts"])
-        self.ts_cb = ctk.CTkCheckBox(o, text="Таймкоды в тексте", variable=self.ts_var, font=T.font(14),
+        self.ts_cb = ctk.CTkCheckBox(o, text="Таймкоды в тексте", variable=self.ts_var, font=T.font(T.TYPE_SIZE["control"]),
                                      checkbox_width=20, checkbox_height=20, command=lambda: self._opt_changed("ts"))
         self.ts_cb.pack(anchor="w", pady=(12, 0))
 
         self.sum_var = ctk.BooleanVar(value=d["summary"])
-        self.sum_cb = ctk.CTkCheckBox(o, text="Итоги (отдельный файл)", variable=self.sum_var, font=T.font(14),
+        self.sum_cb = ctk.CTkCheckBox(o, text="Итоги (отдельный файл)", variable=self.sum_var, font=T.font(T.TYPE_SIZE["control"]),
                                       checkbox_width=20, checkbox_height=20,
                                       command=lambda: self._opt_changed("summary"))
         self.sum_cb.pack(anchor="w", pady=(12, 0))
@@ -1013,7 +1014,7 @@ class App:
         return "copy"
 
     def _drag(self, on):
-        c = T.ACCENT if on else T.BORDER_STRONG
+        c = T.ACCENT if on else T.BORDER
         self.empty.configure(border_color=c)
         self.files_card.configure(border_color=T.ACCENT if on else T.BORDER)
         return "copy"
@@ -1201,7 +1202,7 @@ class App:
             else:
                 self.run_btn.configure(state="disabled",
                                        text="Выберите файл в списке" if self.mode == "asr" else "Идут итоги…")
-                T.restyle(self.run_btn, "primary", "plus" if self.mode == "asr" else "sparkles")
+                T.restyle(self.run_btn, "default", "plus" if self.mode == "asr" else "sparkles")
             if self.cancel_evt.is_set():
                 self.all_btn.configure(state="disabled", text="Останавливаю…")
             else:
@@ -1216,7 +1217,7 @@ class App:
                                    text=("Расшифровать" + what) if len(t) == 1 else f"Расшифровать выбранные ({len(t)})")
         else:
             self.run_btn.configure(state="disabled", text="Выберите файл в списке")
-        T.restyle(self.run_btn, "primary", "play")
+        T.restyle(self.run_btn, "primary" if t else "default", "play")
         n = len(self._waiting())
         self.all_btn.configure(state="normal" if n else "disabled", text=f"Все файлы ({n})" if n else "Все файлы",
                                width=170)
@@ -1272,7 +1273,7 @@ class App:
         res = {"ans": None}
         wrap = ctk.CTkFrame(dlg, fg_color="transparent")
         wrap.pack(fill="both", expand=True, padx=24, pady=20)
-        T.label(wrap, text, 14, anchor="w", justify="left", wraplength=420).pack(fill="x")
+        T.label(wrap, text, 13, anchor="w", justify="left", wraplength=420).pack(fill="x")
         btns = ctk.CTkFrame(wrap, fg_color="transparent")
         btns.pack(fill="x", pady=(18, 0))
 
@@ -1705,7 +1706,7 @@ class App:
         scroll.pack(fill="both", expand=True)
         wrap = ctk.CTkFrame(scroll, fg_color="transparent")
         wrap.pack(fill="x", padx=16, pady=(10, 20))
-        T.label(wrap, "Настройки", 22, bold=True, anchor="w").pack(fill="x")
+        T.label(wrap, "Настройки", T.TYPE_SIZE["heading"], bold=True, anchor="w").pack(fill="x")
         T.label(wrap, "Меняются редко. Всё сохраняется само.", 13, color=T.MUTED, anchor="w").pack(fill="x", pady=(2, 6))
 
         # --- Распознавание ---
@@ -1724,7 +1725,7 @@ class App:
         cur = _E.model_key(self.cfg.get("dict_model") or "turbo")
         self.dict_model_var = ctk.StringVar(value=dm.get(cur, dm["turbo"]))
         ctk.CTkOptionMenu(dr, variable=self.dict_model_var, values=list(dm.values()), width=240, height=30,
-                          font=T.font(13), dropdown_font=T.font(13), command=self._save_dict_model
+                          font=T.font(T.TYPE_SIZE["control"]), dropdown_font=T.font(T.TYPE_SIZE["control"]), command=self._save_dict_model
                           ).pack(side="left", padx=(10, 0))
         T.label(self.cpu_box, "Если текст в диктофоне отстаёт от речи больше чем на 5 с, диктофон сам "
                               "перейдёт на Small (быстрее, чуть менее точно). Выбор здесь отключает это; "
@@ -1743,13 +1744,13 @@ class App:
         mrow = ctk.CTkFrame(c, fg_color="transparent"); mrow.pack(fill="x")
         T.label(mrow, "Модель", 13, color=T.MUTED).pack(side="left")
         ctk.CTkOptionMenu(mrow, variable=self.model_var, values=list(MODELS), width=380, height=32,
-                          font=T.font(13), dropdown_font=T.font(13), command=self._save_model
+                          font=T.font(T.TYPE_SIZE["control"]), dropdown_font=T.font(T.TYPE_SIZE["control"]), command=self._save_model
                           ).pack(side="left", padx=(10, 0))
         self.model_hint = T.label(c, "Turbo - быстрая и рекомендуемая. Large v3 в разы медленнее при том же "
                                      "результате.", 12, color=T.MUTED, anchor="w", justify="left", wraplength=640)
         self.model_hint.pack(fill="x", pady=(4, 0))
         self.norm_var = ctk.BooleanVar(value=self.cfg.get("normalize", True))
-        ctk.CTkCheckBox(c, text="Нормализовать громкость", variable=self.norm_var, font=T.font(14),
+        ctk.CTkCheckBox(c, text="Нормализовать громкость", variable=self.norm_var, font=T.font(T.TYPE_SIZE["control"]),
                         checkbox_width=20, checkbox_height=20, command=self._save_norm).pack(anchor="w", pady=(14, 0))
         self._hint(c, "Выравнивает тихие и громкие места: меньше ошибок и выдуманного текста на тишине. "
                       "Добавляет немного времени. Лучше не выключать.")
@@ -1764,8 +1765,8 @@ class App:
         T.label(mr, "Модель", 13, color=T.MUTED).pack(side="left")
         self.sum_model_var = ctk.StringVar(value=self.cfg.get("summary_model", summary.DEFAULT_MODEL))
         self.sum_model_menu = ctk.CTkOptionMenu(mr, variable=self.sum_model_var, width=220, height=30,
-                                                values=[self.sum_model_var.get()], font=T.font(13),
-                                                dropdown_font=T.font(13), command=self._save_sum_model)
+                                                values=[self.sum_model_var.get()], font=T.font(T.TYPE_SIZE["control"]),
+                                                dropdown_font=T.font(T.TYPE_SIZE["control"]), command=self._save_sum_model)
         self.sum_model_menu.pack(side="left", padx=(10, 0))
         self._hint(c, "Документ «<имя> - итоги» кладётся рядом с полной расшифровкой: суть, главное, "
                       "решения, задачи, открытые вопросы. Делается, когда отмечено «Итоги», или кнопкой "
@@ -1783,7 +1784,7 @@ class App:
                    "https://huggingface.co/settings/tokens")
         self._saved_token = self.cfg.get("hf_token", "")
         er = ctk.CTkFrame(c, fg_color="transparent"); er.pack(fill="x", pady=(10, 0))
-        self.tok_entry = ctk.CTkEntry(er, show="•", placeholder_text="hf_…", height=32, font=T.font(13))
+        self.tok_entry = ctk.CTkEntry(er, show="•", placeholder_text="hf_…", height=32, font=T.font(T.TYPE_SIZE["control"]))
         self.tok_entry.pack(side="left", fill="x", expand=True)
         self.tok_entry.insert(0, self._saved_token)
         self.tok_entry.bind("<KeyRelease>", lambda e: self._sync_tok_btn())

@@ -24,7 +24,7 @@ DATA_FILES = []
 OPTIONS = {
     "argv_emulation": False,          # на Apple Silicon включать нельзя, и это мешает нашему флагу воркера
     "iconfile": "scribe.icns",
-    "includes": ["dictaphone", "dictaphone_worker", "theme", "summary", "multilang", "vad",
+    "includes": ["dictaphone", "dictaphone_worker", "theme", "studio_tk", "summary", "multilang", "vad",
                  "engine", "core", "models", "platform_util"],
     "packages": ["common"],           # общие модули (очередь видеокарты, длинные файлы) - с texts.json и VERSION
     "plist": {

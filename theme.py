@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Оформление Scribe - в стиле Legal Knowledge Desk (web/static/app.css):
-нейтральный фон, один акцент (тёмно-синий), тонкие границы, карточки,
-светлая и тёмная тема, системный шрифт без засечек, иконки Lucide.
+Оформление Scribe в общей палитре «Студия»: нейтральные поверхности,
+один синий акцент, светлая и тёмная тема, системный шрифт и Lucide.
 
 Цвета - пары (светлая, тёмная): customtkinter сам берёт нужную по теме.
 Иконки лежат в assets/icons как чёрные PNG-маски (отрисованы из Lucide один
@@ -14,48 +13,50 @@ from pathlib import Path
 import sys
 import customtkinter as ctk
 
-# --- токены (те же значения, что в LKD) ---
-BG = ("#f5f6f8", "#0f1218")
-SURFACE = ("#ffffff", "#171b23")
-SURFACE2 = ("#f0f2f5", "#1d222c")
-BORDER = ("#dfe3e8", "#2a313d")
-BORDER_STRONG = ("#c9cfd7", "#3a4250")
-TEXT = ("#1b2230", "#e5e9f0")
-MUTED = ("#5f6b7a", "#a3adbd")
-FAINT = ("#8a94a3", "#7d8796")
-ACCENT = ("#1f3864", "#8fb0e8")
-ACCENT_HOVER = ("#2b4a7e", "#a7c2ef")
-ACCENT_SOFT = ("#e6ecf5", "#1e2a40")
-ACCENT_TEXT = ("#ffffff", "#0f1218")
-OK = ("#2e7d4f", "#6cc28f")
+from studio_tk import CORNER_RADIUS, SPACING, TYPE_SIZE, palette
+
+_LIGHT, _DARK = palette(False), palette(True)
+
+
+def _role(name):
+    return _LIGHT[name], _DARK[name]
+
+
+GAP4, GAP8, GAP12, GAP16, GAP24, GAP32 = SPACING
+BG = _role("background")
+SURFACE = _role("surface")
+SURFACE2 = _role("surface-alt")
+BORDER = _role("border")
+BORDER_STRONG = _role("field-border")
+TEXT = _role("text")
+MUTED = _role("muted")
+FAINT = MUTED
+ACCENT = _role("accent")
+ACCENT_HOVER = ("#1a3c99", "#a7c2ef")
+ACCENT_SOFT = _role("accent-soft")
+ACCENT_TEXT = _role("on-accent")
+OK = _role("success")
 OK_SOFT = ("#e5f3ea", "#16271d")
 WARN = ("#9a6200", "#e3b25a")
 WARN_SOFT = ("#fbf1dc", "#2b2416")
-BAD = ("#b3261e", "#f08b84")
+BAD = _role("danger")
 BAD_SOFT = ("#fbe7e5", "#2e1a19")
 
-RADIUS = 10
-RADIUS_SM = 8
+RADIUS = CORNER_RADIUS
+RADIUS_SM = GAP8
 # системный шрифт: macOS (= -apple-system в LKD), Windows, Linux
 FAMILY = {"darwin": ".AppleSystemUIFont", "win32": "Segoe UI"}.get(sys.platform, "DejaVu Sans")
 
 ICONS = Path(__file__).with_name("assets") / "icons"
 
 
-def font(size=14, bold=False):
+def font(size=TYPE_SIZE["body"], bold=False):
     return ctk.CTkFont(family=FAMILY, size=size, weight="bold" if bold else "normal")
 
 
-# Один размер текста во всех программах (Единый стандарт 1.5, 24.10): шрифты окна заданы на основе 14, основной текст
-# на экране - 17 px, как в LKD и на странице «Видеокарта»; всё окно - тем же коэффициентом (как Herald при «Aa» 100 %)
-TEXT_SCALE = 17 / 14
-
-
 def apply():
-    """Подменяем цвета встроенной темы customtkinter на токены LKD - тогда все
-    стандартные виджеты сразу выглядят как надо. Масштаб - TEXT_SCALE."""
+    """Подменяем цвета темы на токены «Студии», сохраняя системный DPI."""
     ctk.set_default_color_theme("blue")
-    ctk.set_widget_scaling(TEXT_SCALE)
     t = ctk.ThemeManager.theme
     t["CTk"]["fg_color"] = list(BG)
     t["CTkToplevel"]["fg_color"] = list(BG)
@@ -85,7 +86,7 @@ def apply():
                            scrollbar_button_hover_color=list(FAINT))
     t["CTkScrollableFrame"]["label_fg_color"] = list(SURFACE2)
     t["DropdownMenu"].update(fg_color=list(SURFACE), hover_color=list(SURFACE2), text_color=list(TEXT))
-    t["CTkFont"].update(family=FAMILY, size=14)
+    t["CTkFont"].update(family=FAMILY, size=TYPE_SIZE["body"])
 
 
 # --- иконки ---
@@ -125,7 +126,7 @@ _BTN = {
 }
 
 
-def button(master, text="", icon_name=None, kind="default", size=14, height=34, **kw):
+def button(master, text="", icon_name=None, kind="default", size=TYPE_SIZE["control"], height=34, **kw):
     st = dict(_BTN[kind])
     ic = st.pop("ic")
     img = icon(icon_name, ic, 16) if icon_name else None
@@ -153,7 +154,7 @@ def card(master, **kw):
     return ctk.CTkFrame(master, **opts)
 
 
-def label(master, text="", size=14, bold=False, color=TEXT, **kw):
+def label(master, text="", size=TYPE_SIZE["body"], bold=False, color=TEXT, **kw):
     return ctk.CTkLabel(master, text=text, font=font(size, bold), text_color=color, **kw)
 
 
@@ -180,7 +181,7 @@ def set_chip(ch, text, kind):
 class Segmented(ctk.CTkFrame):
     """Переключатель-сегменты как .seg в LKD: серая подложка, выбранный - акцентом."""
 
-    def __init__(self, master, values, command=None, size=13):
+    def __init__(self, master, values, command=None, size=TYPE_SIZE["control"]):
         super().__init__(master, fg_color=SURFACE2, border_width=1, border_color=BORDER,
                          corner_radius=RADIUS_SM)
         self._command = command
@@ -205,7 +206,7 @@ class Segmented(ctk.CTkFrame):
     def _paint(self):
         for v, b in self._btns.items():
             if v == self._value:
-                b.configure(fg_color=ACCENT, hover_color=ACCENT_HOVER, text_color=ACCENT_TEXT)
+                b.configure(fg_color=ACCENT_SOFT, hover_color=ACCENT_SOFT, text_color=ACCENT)
             else:
                 b.configure(fg_color=SURFACE2, hover_color=BORDER, text_color=MUTED)
 
